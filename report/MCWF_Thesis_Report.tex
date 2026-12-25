@@ -1,0 +1,1156 @@
+% ============================================================================
+%  MCWF_Thesis_Report.tex
+%  M.Sc. Project Report, Department of Physics, IIT Guwahati
+%
+%  HOW TO USE (VS Code / LaTeX Workshop or command line):
+%    pdflatex MCWF_Thesis_Report.tex   (run twice so that the contents list
+%    and cross-references are updated)
+%
+%  FIGURES: every figure is read from the folder  assets/  placed next to this
+%  file. If an image file is missing, a grey placeholder box with the expected
+%  file name is printed instead, so the document always compiles. To replace a
+%  figure, save your PNG/PDF/JPG in assets/ under the SAME file name.
+%
+%  PLACEHOLDERS: anything that still needs your input is printed in bold red
+%  square brackets, e.g. [Academic Batch]. Search for "TODO" or "\ph{" to find
+%  all of them. Delete the \ph{...} wrapper once the real text is in.
+% ============================================================================
+
+\documentclass[12pt,a4paper]{report}
+ 
+% ----------------------------- PACKAGES -------------------------------------
+
+
+
+% for link
+
+\usepackage{hyperref}
+
+
+
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{braket}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={MCWF Simulation for Single-Qubit Operation},
+  pdfauthor={Naitik Gupta}
+}
+
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+\setlength{\headheight}{14.5pt}
+
+% ----------------------------- HEADERS / FOOTERS ----------------------------
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ----------------------------- CUSTOM MACROS --------------------------------
+% Placeholder text that you still have to supply (bold red, in brackets).
+\newcommand{\ph}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% Notation used throughout the report.
+\newcommand{\Heff}{H_{\mathrm{eff}}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\dd}{\mathrm{d}}
+
+% \safefig[width]{file name inside assets/}{short description for placeholder}
+%   - Shows assets/<file> if it exists, otherwise a placeholder box.
+%   - width is a fraction of \linewidth (inside a normal figure this equals
+%     \textwidth). Change the optional number to resize, e.g. [0.6].
+\newcommand{\safefig}[3][0.85]{%
+  \IfFileExists{assets/#2}{%
+    \includegraphics[width=#1\linewidth]{assets/#2}%
+  }{%
+    \fbox{\parbox[c][5cm][c]{\dimexpr#1\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \centering\small\textbf{Figure not yet added}\\[2pt]
+      \scriptsize\texttt{\detokenize{assets/#2}}\\[2pt]
+      \scriptsize #3}}%
+  }%
+}
+
+
+
+% ---- Details used on all four pages: edit them here only ----
+\newcommand{\StudentName}{Naitik Gupta}
+\newcommand{\RollNo}{252121032}
+\newcommand{\Batch}{2025--2027}          % TODO: confirm (inferred from roll number)
+\newcommand{\SupervisorName}{Dr.\ Kanhaiya Pandey}
+\newcommand{\SupervisorDesig}{Associate Professor}   % TODO: confirm designation
+\newcommand{\ReportTerm}{Monsoon}        % TODO: confirm semester
+\newcommand{\ReportYear}{2026}
+\newcommand{\ProjectTitle}{MCWF Simulation for Single-Qubit Operation}
+\newcommand{\SubmissionDate}{\ph{Submission Date}}   % TODO: add the date
+
+
+
+
+
+% Code listing style (Appendix A).
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+%  TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\singlespacing
+
+% LOGO. Save the IIT Guwahati logo as assets/iitg_logo.png (placeholder is
+% shown until the file exists).
+\vspace*{0.5cm}
+\safefig[0.25]{iitg_logo.png}{IIT Guwahati logo}
+
+\vspace{0.8cm}
+{\large\bfseries Indian Institute of Technology Guwahati}\\[4pt]
+Department of Physics\\[2pt]
+Guwahati, Assam -- 781039
+
+\vspace{0.8cm}
+\rule{\textwidth}{0.8pt}\\[0.6cm]
+M.Sc.\ Project Report\\[0.6cm]
+{\LARGE\bfseries MCWF Simulation for\\[4pt] Single-Qubit Operation: Progress Report for Monsoon Semester}\\[0.6cm]
+\rule{\textwidth}{0.8pt}
+
+\vspace{1.2cm}
+Submitted by\\[4pt]
+{\large\bfseries Naitik Gupta}\\[4pt]
+Roll Number: 252121032\\
+M.Sc.\ Physics, 2025-27
+% TODO: Academic batch not provided (the reference report shows
+% "2025--2027 Batch" for a roll number with the same prefix; please confirm).
+
+\vspace{1.2cm}
+Under the guidance of\\[4pt]
+{\large\bfseries Dr.\ Kanhaiya Pandey}\\[4pt]
+Associate Professor\\
+% TODO: Supervisor designation not provided in your slides.
+Department of Physics\\
+Indian Institute of Technology Guwahati
+  
+\vfill
+Semester: Monsoon 2026  \hspace{1.5cm}Submission Date: 7 November 2026
+% TODO: Semester and submission date. (Slide date 31/10/2026 is the
+% presentation date, not necessarily the submission date.)
+\end{titlepage}
+
+
+
+
+
+% ============================================================================
+%  PRELIMINARY PAGES (Roman numerals)
+% ============================================================================
+\pagenumbering{roman}
+
+
+
+% ----------------------------- CERTIFICATE ----------------------------------
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{center}
+  {\LARGE\bfseries CERTIFICATE}
+\end{center}
+\vspace{1cm}
+
+\noindent This is to certify that the report titled ``\ProjectTitle: Progress Report for \ReportTerm\ Semester'' presents the work done by \textbf{\StudentName} (Roll No.\ \RollNo), a student of M.Sc.\ Physics (\Batch\ batch) in the Department of Physics, Indian Institute of Technology Guwahati, under my supervision during the \ReportTerm\ Semester \ReportYear.
+
+\medskip
+\noindent The report describes numerical simulations of a driven two-level quantum system with spontaneous emission using the Monte Carlo Wave Function (MCWF) method. The parts of the project that are still to be completed are stated in the report as future work.
+
+\medskip
+\noindent To the best of my knowledge, the work reported here was carried out by the student during the stated period.
+
+\vspace{2.5cm}
+\begin{flushright}
+  \textbf{\SupervisorName}\\
+  \SupervisorDesig\\
+  Department of Physics\\
+  Indian Institute of Technology Guwahati\\[1cm]
+  Date:\ \rule{3cm}{0.4pt}
+\end{flushright}
+
+\vfill
+% \noindent IIT Guwahati
+
+% ----------------------------- DECLARATION ----------------------------------
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{center}
+  {\LARGE\bfseries DECLARATION}
+\end{center}
+\vspace{1cm}
+
+\noindent I declare that the report titled ``\ProjectTitle: Progress Report for \ReportTerm\ Semester'' is a record of the work I carried out under the supervision of \SupervisorName, Department of Physics, Indian Institute of Technology Guwahati, during the \ReportTerm\ Semester \ReportYear.
+
+\medskip
+\noindent The report contains the simulations and results obtained in this work. Parts that are not yet complete, such as explicit single-qubit gate operations and the comparison with the Lindblad master equation, are presented as future work and not as results. Material taken from published sources has been cited, and the sources are listed in the bibliography.
+
+\medskip
+\noindent I confirm that the information in this report is correct to the best of my knowledge.
+
+\vspace{2.5cm}
+\begin{flushright}
+  \textbf{\StudentName}\\
+  Roll No.: \RollNo\\
+  M.Sc.\ Physics, \Batch\\
+  Department of Physics\\
+  Indian Institute of Technology Guwahati\\[1cm]
+  Date:\ \rule{3cm}{0.4pt}
+\end{flushright}
+
+% ----------------------------- ACKNOWLEDGEMENT ------------------------------
+
+
+\clearpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{center}
+  {\LARGE\bfseries ACKNOWLEDGEMENT}
+\end{center}
+\vspace{1cm}
+
+\noindent I would like to express my sincere gratitude to my project supervisor, Dr. Kanhaiya Pandey, Associate Professor, Department of Physics, IIT Guwahati, for his guidance, valuable suggestions, and continuous support throughout this project.
+
+\medskip
+\noindent I am particularly thankful to my lab senior Mr. Noman Shahid, for their valuable guidance, technical assistance, insightful discussions, and support during the simulations.
+% TODO: Add the names of the people you want to thank, or delete this paragraph.
+
+\medskip
+\noindent I also greatful to the Department of Physics, IIT Guwahati, for providing the facilities needed to carry out this work.
+
+\medskip
+\noindent Finally, I would like to express my deepest gratitude to my parents, Mr. Ramesh Kumar Gupta and Mrs. Krishna Gupta, for their constant love, encouragement, and support throughout my
+academic journey.
+% TODO: Add names, or reword/delete this paragraph.
+
+\vspace{1.5cm}
+\begin{flushright}
+  \textbf{\StudentName}
+\end{flushright}
+
+
+
+
+
+% ----------------------------- ABSTRACT -------------------------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{}
+
+Real qubits are not isolated from their surroundings. Their interaction with the environment causes energy relaxation and decoherence, and these processes disturb quantum operations. This project uses the Monte Carlo Wave Function (MCWF) method to study the dynamics of such a noisy two-level system through stochastic quantum trajectories.
+
+The work done so far has two parts. First, a driven two-level system is evolved numerically with a forward Euler scheme under an effective non-Hermitian Hamiltonian that contains coherent coupling, detuning and a decay term. Second, the MCWF algorithm is implemented in Python for a resonantly driven two-level system with a spontaneous-emission collapse operator and a Rabi frequency equal to the decay rate. The simulations show individual trajectories in which smooth coherent population transfer is interrupted by random quantum jumps that reset the system to the ground state.
+
+Ensemble averages over $N=10$, $100$, $1000$ and $10\,000$ trajectories show that the statistical fluctuations in the populations decrease as $N$ increases. For $N=10\,000$ the ground-state and excited-state populations settle at approximately $0.67$ and $0.33$, respectively.
+
+The present work is limited to a two-level system (and basic implementation of three-level systems) with spontaneous emission. Explicit single-qubit gate operations, the study of gate fidelity, the inclusion of dephasing, and a comparison with the Lindblad master equation have not yet been carried out and form the planned continuation of the project.
+
+\clearpage
+\singlespacing
+\tableofcontents
+% \clearpage
+% \listoffigures
+% \clearpage
+% \listoftables
+\onehalfspacing
+
+% ============================================================================
+%  MAIN MATTER (Arabic numerals)
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+
+% ===== CHAPTER 1: INTRODUCTION AND PROJECT OVERVIEW =====
+\chapter{Introduction and Project Overview}
+\label{ch:intro}
+
+\section{Introduction}
+
+Single-qubit operations are the basic building blocks of a quantum circuit, and their accurate control is essential for quantum computation. Ideally qubit evolves in isolation and the operations is carried out exactly. But A real qubit interacts with its environment. This interaction produces energy relaxation time ($T_1$), and decoherence time ($T_2$). Both effects change the outcome of a quantum operation.
+
+Because a real quantum system is not perfectly isolated, a description that includes the environment is needed. The Monte Carlo Wave Function (MCWF) method does this by following the evolution of the state vector along individual stochastic (random) quantum trajectories. Each trajectory contains smooth evolution interrupted by random quantum jumps, and quantities of interest are obtained by averaging over many trajectories.
+
+
+\section{Motivation}
+
+The motivation can be summarised in three points.
+
+\begin{enumerate}
+  \item Real qubits interact with their environment, which causes decoherence ($T_2$) and energy relaxation ($T_1$) and therefore affects quantum operations.
+  \item Single-qubit operations are the fundamental building blocks of quantum circuits, so their control is essential for quantum computation.
+  \item Real quantum systems are not perfectly isolated. The MCWF method allows noisy qubit dynamics to be studied through stochastic quantum trajectories.
+\end{enumerate}
+
+% The logical flow from an ideal qubit to an understanding of noisy qubit dynamics is shown.
+
+% FIGURE FROM SLIDE 2 (conceptual flow diagram, drawn here in TikZ so it is
+% editable). Edit the text inside the nodes below to change the diagram.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=3pt, align=center, text width=7.2cm,
+                  minimum height=1.1cm, inner sep=4pt},
+      arr/.style={-{Stealth[length=2.5mm]}, thick}]
+    \node[box] (a) at (0,0)    {\textbf{Single qubit}\\ \small ideal quantum operation};
+    \node[box] (b) at (0,-1.5) {\textbf{Environmental interaction}\\ \small relaxation, decoherence};
+    \node[box] (c) at (0,-3.0) {\textbf{MCWF simulation}\\ \small stochastic quantum trajectories};
+    \node[box] (d) at (0,-5.0) {\textbf{Understanding noisy qubit dynamics}\\ \small population evolution and quantum-state behaviour};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+  \end{tikzpicture} 
+  \caption{The environmental interaction that disturbs an ideal single-qubit operation is studied through MCWF simulation.}
+  \label{fig:motivation_flow}
+\end{figure}
+
+\section{Aim of the Project}
+
+The aim of the project is to study the dynamics of a noisy qubit, modelled as a driven two-level quantum system with spontaneous emission, using the Monte Carlo Wave Function method.
+\vspace{-4mm}
+
+\section{Objectives}
+
+The objectives addressed in this report are the following.
+
+\begin{enumerate}
+  \item To evolve a driven two-level system numerically, using a forward Euler scheme, under an effective non-Hermitian Hamiltonian that includes coupling, detuning and decay, and to examine the resulting behaviour.
+  % \item To present the exponential decay of the excited-state amplitude and probability in the absence of coherent driving.
+  \item To implement the MCWF algorithm with a spontaneous-emission collapse operator and to generate single stochastic trajectories that show quantum jumps.
+  \item To average the populations over ensembles of trajectories and to study how the statistical fluctuations change as the number of trajectories is increased from 10 to 10\,000, including the steady-state populations that are approached.
+\end{enumerate}
+
+\section{Scope and Organization of the Report}
+
+The scope of the work is a two-level system with a single dissipative channel, spontaneous emission. Explicit single-qubit gate operations (X, Y, Z and Hadamard), the study of gate fidelity under spontaneous emission and dephasing, and the validation of the MCWF results against the Lindblad master equation are not covered. They are listed as future work.
+
+% ===== CHAPTER 2: THEORETICAL BACKGROUND =====
+% \chapter{Theoretical Background and Mathematical Formulation}
+\chapter{Two Level System}
+
+\label{ch:twolevel}
+
+% This chapter collects the mathematical ingredients used in the simulations. Throughout, $\hbar=1$; this is the convention implied by the time-evolution update used in \autoref{sec:euler}.
+
+% \section{Two Level System}
+\section{Theoretical Background and Mathematical Formulation}
+
+\label{sec:theory}
+
+The qubit is modelled as a two-level system with a ground state $\ket{g}$ and an excited state $\ket{e}$. In the numerical work the states are represented by column vectors,
+\begin{equation}
+  \ket{g}=\begin{pmatrix}1\\0\end{pmatrix}, \qquad
+  \ket{e}=\begin{pmatrix}0\\1\end{pmatrix},
+  \label{eq:basis}
+\end{equation}
+and a general state is
+\begin{equation}
+  \ket{\psi(t)} = c_g(t)\,\ket{g} + c_e(t)\,\ket{e}.
+  \label{eq:state}
+\end{equation}
+
+
+\subsection{Effective Hamiltonian}
+\label{sec:heff}
+
+Two level system is described by the effective non-Hermitian Hamiltonian
+\begin{equation}
+  \Heff =
+  \begin{pmatrix}
+    0 & \dfrac{\Omega_{12}}{2}\\[8pt]
+    \dfrac{\Omega_{12}}{2} & -\dfrac{\delta_{12}}{2} - \ii\,\dfrac{\gamma}{2}
+  \end{pmatrix},
+  \label{eq:heff_A}
+\end{equation}
+where $\Omega_{12}$ is the coupling strength, $\delta_{12}$ is the detuning and $\gamma$ is the decay rate. The off-diagonal elements describe coherent coupling between the two levels. $-\ii\gamma/2$ accounts for detuning and  decay. Imaginary term introduces non-hermiticity.
+
+Since $\Heff^{\dagger}\neq\Heff$, the evolution generated by $\Heff$ is not unitary and the norm of the state is not conserved.
+
+\subsection{Forward Euler Evolution}
+\label{sec:euler}
+
+The state is advanced in time with the forward Euler update
+\begin{equation}
+  \ket{\psi(t+dt)} = \ket{\psi(t)} - \ii\,dt\,\Heff\,\ket{\psi(t)},
+  \label{eq:euler}
+\end{equation}
+where $dt$ is the time step. This is the first order discretisation of the Schr\"odinger equation $i \frac{d}{dt}\ket{\psi}=\Heff\ket{\psi}$. In the first simulation no renormalisation is applied after a step.
+
+% TODO: The slide writes the step both as "dt" and as "\Delta t"; the notebook
+% uses dt only. Delta t is used consistently in this report.
+
+\subsection{Decay of the Excited State Without Coherent Driving}
+\label{sec:decay}
+
+When there is no coherent driving ($\Omega_{12}=0$), the excited-state component evolves only through its diagonal entry in \eqref{eq:heff_A}, so that
+\begin{equation}
+  \ii\,\frac{\dd c_e}{\dd t} = \left(-\frac{\delta_{12}}{2}-\ii\frac{\gamma}{2}\right)c_e .
+\end{equation}
+The imaginary part gives an exponential decrease of the amplitude, and the detuning contributes only a phase, which does not affect the probability. The amplitude and probability are then
+\begin{align}
+  C_e(t) &= C_e(0)\,e^{-\gamma t/2}, \label{eq:Ce}\\
+  P_e(t) &= |C_e(0)|^2\,e^{-\gamma t}, \label{eq:Pe}
+\end{align}
+where $C_e(0)$ is the probability amplitude at $t=0$, $C_e(t)$ is the amplitude at time $t$, and $\gamma$ is the decay rate.
+% TODO: Confirm that the slide formula intentionally omits the detuning phase.
+
+\subsection{Collapse Operator and Effective Hamiltonian for MCWF}
+\label{sec:collapse}
+
+In the MCWF, spontaneous emission is described by the collapse operator
+\begin{equation}
+  C = \sqrt{\gamma}\begin{pmatrix}0&1\\0&0\end{pmatrix}
+    = \sqrt{\gamma}\,\ket{g}\bra{e}.
+  \label{eq:collapse}
+\end{equation}
+It lowers only excited state to the ground state,
+\begin{equation}
+  C\ket{e}=\sqrt{\gamma}\,\ket{g}, \qquad C\ket{g}=0,
+\end{equation}
+so that $C^{\dagger}C=\gamma\ket{e}\bra{e}$. The collapse operator represents a quantum jump caused by spontaneous emission.
+
+The effective Hamiltonian describes the evolution of the state under the assumption that no quantum jump has occurred yet:
+\begin{equation}
+  \Heff = H - \frac{i}{2}\,C^{\dagger}C .
+  \label{eq:heff_B}
+\end{equation}
+In the simulation the Hamiltonian $H$ is the resonant coupling term, written as
+\begin{equation}
+  H = \frac{\Omega}{2}\left(\sigma_{+}+\sigma_{-}\right), \qquad
+  \sigma_{-}=\begin{pmatrix}0&1\\0&0\end{pmatrix}, \quad
+  \sigma_{+}=\begin{pmatrix}0&0\\1&0\end{pmatrix},
+  \label{eq:H_B}
+\end{equation}
+where $\Omega$ is the Rabi frequency. Inserting \eqref{eq:collapse} and \eqref{eq:H_B} into \eqref{eq:heff_B} gives
+\begin{equation}
+  \Heff =
+  \begin{pmatrix}
+    0 & \Omega/2\\
+    \Omega/2 & -\ii\gamma/2
+  \end{pmatrix}.
+  \label{eq:heff_B_matrix}
+\end{equation}
+This has the same structure as \eqref{eq:heff_A} with the detuning set to zero and $\Omega$ playing the role of $\Omega_{12}$.
+
+% TODO: Confirm that Omega (MCWF code) corresponds to Omega_12 (slide 3) and
+% that no detuning term is included in the MCWF Hamiltonian.
+
+\subsection{Quantum Jumps, Trajectories and Ensemble Averages}
+\label{sec:jumps}
+
+A quantum jump is a sudden, random change in the quantum state of a system caused by its interaction with the environment. Jump corresponds to spontaneous emission and, after the jump, the system is in the ground state and evolves again. Between jumps the state follows the smooth evolution generated by the effective Hamiltonian, with the coherent coupling transferring population between the ground and excited states.
+
+One run of this procedure, with a particular sequence of random numbers, is called a trajectory. Different trajectories contain jumps at different random times. The populations of the ensemble are obtained by averaging over $N$ trajectories,
+\begin{equation}
+  \bar{P}_{e}(t)=\frac{1}{N}\sum_{k=1}^{N}\left|\braket{e|\psi_k(t)}\right|^{2},
+  \qquad
+  \bar{P}_{g}(t)=\frac{1}{N}\sum_{k=1}^{N}\left|\braket{g|\psi_k(t)}\right|^{2},
+  \label{eq:ensemble}
+\end{equation}
+where $\ket{\psi_k(t)}$ is the state along the $k$-th trajectory.
+
+% OPTIONAL (NOT INCLUDED, needs your approval; it is not in your slides):
+% A short remark that the norm lost in one Euler step of the effective
+% Hamiltonian, 1 - <psi~|psi~>, equals Delta t * gamma * |c_e|^2 to first order
+% in Delta t, because Heff^dagger - Heff = i C^dagger C. This explains why the
+% jump probability depends on the excited-state population.
+
+% ===== CHAPTER 3: NUMERICAL METHODOLOGY AND SIMULATION =====
+\section{Numerical Methodology and Simulation}
+\label{ch:method}
+
+
+% Three calculations were carried out. They differ in nature, and the distinction is kept throughout the report.
+
+\begin{itemize}
+  \item \textbf{Deterministic numerical evolution:} forward Euler integration of the effective non-Hermitian Hamiltonian \eqref{eq:heff_A}.
+  % \item \textbf{Analytical expression:} the exponential decay law \eqref{eq:Pe}, evaluated on a time grid. This curve is not an output of the evolution of previous state.
+  \item \textbf{Stochastic simulation:} the MCWF algorithm with random quantum jumps, used for single trajectories and for ensemble averages.
+\end{itemize}
+
+\subsection{Computational Tools}
+
+The simulations were written in Python in a \href{https://github.com/naitikkrishesh/monte_carlo_simulation}{Jupyter notebook} . NumPy and Matplotlib was used for the array operations, complex arithmetic, random-number generation and plots.
+
+% TODO: Add the Python/NumPy/Matplotlib versions used, if you want them stated.
+
+\subsection{Evolution Under the Effective Hamiltonian}
+\label{sec:impl_A}
+
+
+The effective Hamiltonian \eqref{eq:heff_A} was constructed using the parameters listed in \autoref{tab:paramsA}. The initial state was $(1,0)^{T}$, and the state was evolved numerically using the forward Euler method \eqref{eq:euler} for a total time of 25 with a time step of $dt = 0.01$. The state vector was stored after every step, and the quantity $|c_0(t)|^2$ was calculated from its first component. No renormalisation was applied during the simulation. All simulations were carried out in dimensionless units.
+
+
+\begin{table}[htbp]
+  \centering
+  \caption{Parameters used for the forward Euler evolution under the effective Hamiltonian (\autoref{fig:euler_evolution}).}
+  \label{tab:paramsA}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Symbol & Value \\
+    \midrule
+    Coupling strength & $\Omega_{12}$ & 2.0 \\
+    Detuning          & $\delta_{12}$ & 2.0 \\
+    Decay rate        & $\gamma$      & 0.5 \\
+    Time step         & $dt$    & 0.01 \\
+    Total time        & $T$           & 25 \\
+    Initial state     & $\ket{\psi(0)}$ & $(1,0)^{T}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% TODO (minor): In the notebook the time array for this plot starts with a
+% duplicated 0, so the curve is shifted by one step (0.01); this is not visible
+% on the plot but can be fixed when the figure is regenerated.
+
+\subsection{Excited-State Decay Curve}
+\label{sec:impl_decay}
+
+The curve of the excited-state probability in the absence of coherent driving was produced by evaluating $P_e(t)=e^{-\gamma t}$ directly, with $\gamma=0.5$, on the time grid of the previous calculation. This corresponds to \eqref{eq:Pe} with $|C_e(0)|^2=1$. It is a plot of the analytical expression and is not obtained by integrating the equations of motion.
+
+\subsection{MCWF Implementation}
+\label{sec:mcwf_impl}
+
+\subsubsection{Algorithm}
+
+The MCWF simulation uses the collapse operator \eqref{eq:collapse} and the effective Hamiltonian \eqref{eq:heff_B_matrix}. The initial state of every trajectory is the ground state $\ket{g}$. A trajectory is generated by repeating the following steps for each time step.
+
+\begin{enumerate}
+  \item Compute the non-unitary Euler step $\ket{\tilde\psi}=\ket{\psi}-i \,dt\,\Heff\ket{\psi}$.
+  \item Compute $\|\tilde\psi\|^2=\braket{\tilde\psi|\tilde\psi}$. The quantity $P_j = 1-\|\tilde\psi\|^2$ is used as the probability of a quantum jump in this step.
+  \item Draw a random number $r$ uniformly distributed in $[0,1)$.
+  \item If $r<P_j$, a jump occurs: the state at the beginning of the step is replaced by $\frac{C\ket{\psi}}{\|C\ket{\psi}\|}$.
+  \item Otherwise no jump occurs, and the state is replaced by the renormalised state $\frac{\ket{\tilde\psi}}{\|\tilde\psi\|}$.
+  \item Record the populations $|c_e|^2$ and $|c_g|^2$ of the new state.
+\end{enumerate}
+
+After the required number of steps, the recorded populations are averaged over the $N$ trajectories as in \eqref{eq:ensemble}. For a single trajectory, $N=1$ and the average is the trajectory itself.
+\vspace{-4mm}
+
+\subsubsection{Parameters}
+\vspace{-2mm}
+
+The parameters are listed in \autoref{tab:paramsB}. The decay rate $\gamma$ sets the unit of time: $\Omega$, $dt$ and the total time are all defined in terms of $\gamma$, and the time axis of every MCWF plot is $\gamma t$. As a result the numerical value of $\gamma$ does not affect the curves, and the results are effectively dimensionless.
+
+\begin{table}[H]
+  \centering
+  \caption{Parameters used in the MCWF simulations (Figures~\ref{fig:single_both}--\ref{fig:convergence}).}
+  \label{tab:paramsB}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Symbol & Value \\
+    \midrule
+    Decay rate          & $\gamma$   & $5.2\times10^{6}$  \\
+    Rabi frequency      & $\Omega$   & $\gamma$ \\
+    % Detuning            & ---        & none (resonant coupling) \\
+    Time step           & $dt$ & $0.01$ \\
+    Total time          & $T$        & $20$ \\
+    Number of steps     & ---        & 2000 \\
+    Initial state       & $\ket{\psi(0)}$ & $\ket{g}=(1,0)^{T}$ \\
+    Trajectories        & $N$        & 1, 10, 100, 1000, 10\,000 \\
+    % Plotted time axis   & ---        & $\gamma t$, from 0 to 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% TODO: Give the unit of gamma (and the physical system it is meant to
+% represent), or state that the simulation is dimensionless.
+% TODO: The saved notebook cells contain N = 1, 10 and 10000 only. Confirm that
+% the N = 100 and N = 1000 plots on slide 8 were produced with the same code
+% and only N changed.
+
+% \subsubsection{Implementation}
+
+% The program has the following features, which are relevant for reproducing the results.
+% \begin{itemize}
+%   \item The random numbers are generated with NumPy without a fixed seed, so each run gives a different set of trajectories. The single-trajectory plots and the small-$N$ ensemble plots shown in this report are therefore particular realisations.
+%   \item The routine that generates the trajectories takes $N$, the number of steps and $\gamma$ as arguments, and reads $\Omega$ and $\Delta t$ from the global variables defined before the call.
+%   \item The 10\,000-trajectory calculation uses explicit loops over trajectories and time steps.
+% \end{itemize}
+\vspace{-6mm}
+\subsection{Summary of Simulations}
+\vspace{-6mm}
+% \autoref{tab:simsummary} lists the simulations and the figures in which their results appear.
+
+\begin{table}[H]
+  \centering
+  \caption{Overview of the simulations carried out.}
+  \label{tab:simsummary}
+  \small
+  \begin{tabular}{@{}p{3.6cm}p{4.2cm}p{2.2cm}p{2.2cm}@{}}
+    \toprule
+    Calculation & Nature & Section & Figure \\
+    \midrule
+    Evolution under $\Heff$ & Deterministic, forward Euler & \ref{sec:impl_A} & \ref{fig:euler_evolution} \\
+    % Excited-state decay & Analytical expression & \ref{sec:impl_decay} & \ref{fig:decay_analytical} \\
+    Single MCWF trajectory & Stochastic simulation & \ref{sec:mcwf_impl} & \ref{fig:single_both}, \ref{fig:single_excited} \\
+    Ensemble, $N=10$ & Stochastic simulation & \ref{sec:mcwf_impl} & \ref{fig:ensemble10} \\
+    Ensemble, $N=10$ to $10\,000$ & Stochastic simulation & \ref{sec:mcwf_impl} & \ref{fig:convergence} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+
+
+
+
+
+% ===== CHAPTER 4: RESULTS AND DISCUSSION =====
+\section{Results and Discussion}
+\label{ch:results}
+
+\subsection{Evolution Under the Effective Hamiltonian}
+\label{sec:res_euler}
+
+\autoref{fig:euler_evolution} shows $|c_0(t)|^2$, the squared magnitude of the first component of the state, obtained from the forward Euler evolution of \autoref{sec:impl_A}. The horizontal axis is time in the dimensionless units of that calculation and the vertical axis is the probability. The conditions are those of \autoref{tab:paramsA}, with $\Omega_{12}=\delta_{12}=2.0$ and $\gamma=0.5$.
+
+% FIGURE FROM SLIDE 3
+% Replace assets/fig_euler_evolution.png with your graph; change [0.80] to resize.
+\begin{figure}[htbp]
+  \centering
+  \safefig[0.80]{fig_euler_evolution.png}{ }
+  \caption{Time evolution of $|c_0(t)|^2$ for the two-level system under the effective non-Hermitian Hamiltonian \eqref{eq:heff_A}, integrated with the forward Euler method. Parameters: $\Omega_{12}=2.0$, $\delta_{12}=2.0$, $\gamma=0.5$, $dt=0.01$.}
+  \label{fig:euler_evolution}
+\end{figure}
+
+The curve starts at 1 and then oscillates. The first minimum, of about 0.2, occurs near $t\approx1.6$, and the first maximum, of about 0.6, near $t\approx2.8$. Successive maxima are separated by roughly 2.8 time units and become progressively lower, so the oscillations are damped and the curve is close to zero by $t=25$. The oscillation reflects the coherent coupling between the two levels in \eqref{eq:heff_A}, and the damping reflects the decay term $-\ii\gamma/2$.
+
+The evolution is generated by the non Hermitian matrix $\Heff$ and no renormalisation is applied, so the norm of the state is not preserved. The decrease of $|c_0|^2$ towards zero therefore shows that the state is losing norm under the effective Hamiltonian. it should not be read as a transfer of the population of the ground state into a normalised excited state. The conclusion that can be drawn from \autoref{fig:euler_evolution} is that the effective Hamiltonian produces damped coherent oscillations. It does not by itself describe the evolution of a normalised state. No comparison with an exact solution of the same equations was made, so the accuracy of the Euler integration is not quantified here.
+
+% OPTIONAL (NOT INCLUDED, needs your approval; not in your slides):
+% For the parameters used, the real parts of the eigenvalues of Heff differ by
+% sqrt((delta/2)^2 + Omega^2) = sqrt(5) (in the units used), which corresponds
+% to an oscillation period 2*pi/sqrt(5), approximately 2.81, consistent with the
+% spacing of about 2.8 between the maxima in the figure.
+
+% \subsection{Decay of the Excited State Probability}
+% \label{sec:res_decay}
+
+% \autoref{fig:decay_analytical} shows the excited-state probability in the absence of coherent driving. The horizontal axis is time and the vertical axis is probability. The curve is the analytical expression \eqref{eq:Pe} with $\gamma=0.5$ and $|C_e(0)|^2=1$, evaluated on the time grid up to $t=25$. It is not the result of a numerical evolution.
+
+% % FIGURE FROM SLIDE 4
+% % Replace assets/fig_decay_analytical.png with your graph.
+% % TODO: The original plot has the legend "Dstate" and the title "exited"; fix
+% % these in the notebook when you regenerate the figure.
+% \begin{figure}[htbp]
+%   \centering
+%   \safefig[0.65]{fig_decay_analytical.png}{Slide 4: exp(-gamma t) with gamma = 0.5}
+%   \caption{ Decay of the excited state probability, $P_e(t)=e^{-\gamma t}$, for $\gamma=0.5$ and $|C_e(0)|^2=1$. The curve is the analytical expression \eqref{eq:Pe} and not a simulation result.}
+%   \label{fig:decay_analytical}
+% \end{figure}
+
+% The probability decreases monotonically from 1 without oscillation. It has fallen below 0.1 by $t\approx5$ and is very small beyond $t\approx10$. Because there is no coherent coupling, no population returns to the excited state, in contrast to the oscillations of \autoref{fig:euler_evolution}. The figure illustrates the pure exponential decay law at a rate $\gamma$. Since it is a plot of the formula, it does not test the numerical methods of this report.
+
+\subsection{A Single MCWF Trajectory}
+\label{sec:res_single}
+
+\autoref{fig:single_both} and \autoref{fig:single_excited} show single MCWF trajectories for a resonantly driven two-level system with $\Omega=\gamma$ (\autoref{tab:paramsB}). The horizontal axis is the time and the vertical axis is the population. \autoref{fig:single_both} shows populations of ground and excited state along one trajectory and \autoref{fig:single_excited} shows the excited-state population along another trajectory. They are different random realisations and should not be compared point by point.
+
+% FIGURE FROM SLIDE 5
+% Replace assets/fig_mcwf_single_both.png with your graph.
+\begin{figure}[htbp]
+  \centering
+  \safefig[0.80]{fig_mcwf_single_both.png}{Slide 5: ground and excited populations along a single MCWF trajectory}
+  \caption{Ground-state (red) and excited-state (black) populations along a single MCWF trajectory, with $\Omega=\gamma$ and the system initially in the ground state.}
+  \label{fig:single_both}
+\end{figure}
+
+% FIGURE FROM SLIDE 6
+% Replace assets/fig_mcwf_single_excited.png with your graph.
+\begin{figure}[H]
+  \centering
+  \safefig[0.80]{fig_mcwf_single_excited.png}{Slide 6: excited-state population along a single MCWF trajectory}
+  \caption{Excited-state population along a single MCWF trajectory (a different realisation from \autoref{fig:single_both}). The vertical discontinuities are quantum jumps.}
+  \label{fig:single_excited}
+\end{figure}
+
+Each trajectory starts with the ground-state population at 1 and the excited-state population at 0. Between jumps the two populations change smoothly: the excited-state population rises and the ground-state population falls, which is the coherent population transfer produced by the driving term. These smooth segments are interrupted by abrupt discontinuities, at which the excited-state population drops to zero and the ground-state population returns to 1. These are the quantum jumps due to spontaneous emission, and after each one the system evolves again from the ground state. In \autoref{fig:single_both} the two curves mirror each other about the value 0.5, so that they cross at 0.5 wherever a smooth segment is long enough; this is consistent with the state being normalised, so that the two populations sum to 1.
+
+The jumps occur at irregular times, and the length of the smooth segment before a jump varies widely within one trajectory. The excited-state population reaches different heights before a jump; in \autoref{fig:single_excited} it comes close to 1 during one long interval, whereas in other intervals a jump occurs when it is anywhere between about 0.2 and 0.85. This irregularity shows the random nature of the MCWF method. A single trajectory is not itself a prediction of the average behaviour of the system; it is one possible history, and averages require many trajectories.
+\vspace{-2mm}
+\subsection{Stochastic Nature of Ensemble Averages}
+\label{sec:res_stoch}
+
+\autoref{fig:ensemble10} shows ensemble-averaged populations obtained from two separate runs, each with 10 trajectories.
+
+% FIGURE FROM SLIDE 7 (two panels)
+% Replace assets/fig_ensemble_N10_runA.png and assets/fig_ensemble_N10_runB.png.
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{fig_ensemble_N10_runA.png}{Slide 7, left panel: N = 10, run A}
+    \caption{Run A}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{popu_dynamics1.png}{Slide 7, right panel: N = 10, run B}
+    \caption{Run B}
+  \end{subfigure}
+  \caption{Ensemble-averaged ground-state (red) and excited-state (black) populations from two independent runs, each averaged over 10 MCWF trajectories.}
+  \label{fig:ensemble10}
+\end{figure}
+
+Both runs start with the ground-state population at 1 and the excited-state population at 0, and both show a rapid initial change followed by irregular fluctuations of several tenths in both populations. The two runs are not identical: the positions of the maxima and minima differ, since each run draws a different set of random numbers. Averaging over 10 trajectories therefore leaves noticeable statistical fluctuations, and increasing the number of trajectories reduces this sampling noise.
+\subsection{Convergence with the Number of Trajectories}
+\label{sec:res_conv}
+
+\autoref{fig:convergence} compares ensemble averages for $N=10$, 100, 1000 and 10\,000 trajectories, with all other parameters unchanged.
+
+For $N=10$ the populations fluctuate strongly. For $N=100$ the curves are much smoother. After an initial transient of a few time units, in which the ground-state population falls from 1 and the excited-state population rises from 0, both populations stay near constant values, with only small remaining fluctuations. The fluctuations are smaller again for $N=1000$. For $N=10\,000$ the curves are nearly flat after the transient. The excited-state population passes through a small maximum, at about 0.36 near $\gamma t\approx3.5$, before settling, and the ground-state population shows a corresponding minimum. Both then remain close to constant values for the rest of the time shown.
+
+The values reached by the populations are approximately $P(g)\approx0.67$ and $P(e)\approx0.33$. The two values sum to 1, as expected for normalised states. The behaviour is consistent with a competition between the coherent driving, which transfers population to the excited state, and spontaneous emission, which returns it to the ground state.
+% FIGURE FROM SLIDE 8 (four panels)
+% Replace assets/fig_ensemble_N10.png, _N100.png, _N1000.png and _N10000.png.
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{fig_ensemble_N10.png}{Slide 8: N = 10}
+    \caption{$N=10$}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{popu_dynamics3.png}{Slide 8: N = 100}
+    \caption{$N=100$}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{popu_dynamics5.png}{Slide 8: N = 1000}
+    \caption{$N=1000$}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \safefig[1.0]{fig_ensemble_N10000.png}{Slide 8: N = 10000}
+    \caption{$N=10\,000$}
+  \end{subfigure}
+  \caption{Ensemble-averaged ground-state (red) and excited-state (black) populations for increasing numbers of MCWF trajectories. The fluctuations decrease and the curves become smoother as $N$ increases.}
+  \label{fig:convergence}
+\end{figure}
+
+
+
+% OPTIONAL (NOT INCLUDED, needs your approval and a textbook citation):
+% For resonant driving the standard steady-state excited population is
+% rho_ee = (Omega^2/4) / (gamma^2/4 + Omega^2/2), which equals 1/3 for
+% Omega = gamma. This agrees with the simulated value, and would give an
+% independent check before the Lindblad comparison is done.
+
+The results show numerical convergence of the MCWF ensemble average in the sense that the statistical fluctuations decrease with the number of trajectories. Two limits of this statement should be noted. The convergence is judged visually from the plots, and no quantitative error estimate was calculated. The steady-state values were also not compared with an independent solution, such as the Lindblad master equation, which is planned as future work. The results demonstrate MCWF dynamics for a two-level system and do not yet include explicit gate operations.
+
+\subsection{Summary of Observations}
+   
+\begin{table}[H]
+  \centering
+  \caption{Summary of the observations from the simulations.}
+  \label{tab:observations}
+  \small
+  \begin{tabular}{@{}p{3.4cm}p{5.0cm}p{2.8cm}@{}}
+    \toprule
+    Calculation & Main observation & Figure \\
+    \midrule
+    Evolution under $\Heff$ & Damped oscillations; norm is not conserved & \ref{fig:euler_evolution} \\
+    % Excited-state decay & Monotonic exponential decay (analytical) & \ref{fig:decay_analytical} \\
+    Single trajectory & Smooth coherent transfer interrupted by random jumps to $\ket{g}$ & \ref{fig:single_both}, \ref{fig:single_excited} \\
+    Ensemble, $N=10$ & Strong run-to-run fluctuations & \ref{fig:ensemble10} \\
+    Ensemble, $N$ up to $10\,000$ & Fluctuations decrease; $P(g)\approx0.67$, $P(e)\approx0.33$ & \ref{fig:convergence} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ===== NEW SECTION: THREE-LEVEL SYSTEM =====
+
+\chapter{Three Level System}
+\vspace{-9mm}
+
+\label{sec:threelevel}
+\vspace{-8mm}
+
+\section{State Vector and Effective Hamiltonian}
+\vspace{-4mm}
+
+\label{sec:threelevel_heff}
+
+The state is written as
+\begin{equation}
+  \ket{\psi(t)}=c_1(t)\ket{1}+c_2(t)\ket{2}+c_3(t)\ket{3},
+  \qquad
+  \ket{\psi}\equiv\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix}.
+  \label{eq:3l_state}
+\end{equation}
+The effective non-Hermitian Hamiltonian for the three-level system is
+\begin{equation}
+  \Heff=
+  \begin{pmatrix}
+    0 & \Omega_{12} & 0\\[4pt]
+    \Omega_{12} & -\dfrac{\delta_{12}}{2}-\ii\dfrac{\gamma_2}{2} & \Omega_{23}\\[8pt]
+    0 & \Omega_{23} & -\dfrac{\delta_{13}}{2}-\ii\dfrac{\gamma_3}{2}
+  \end{pmatrix}.
+  \label{eq:3l_heff}
+\end{equation}
+The off-diagonal elements $\Omega_{12}$ and $\Omega_{23}$ couple levels 1 and 2 and levels 2 and 3, and the zero elements mean that levels 1 and 3 are not coupled directly. The first diagonal element is zero. The second and third diagonal elements contain a real part, $-\delta_{12}/2$ and $-\delta_{13}/2$, where $\delta_{12}$ and $\delta_{13}$ are the detuning parameters, and an imaginary part, $-\ii\gamma_2/2$ and $-\ii\gamma_3/2$, which describes decay of levels 2 and 3 at rates $\gamma_2$ and $\gamma_3$. Level 1 (ground state) has no decay term. Note that here the couplings appear directly as $\Omega_{12}$ and $\Omega_{23}$, whereas the two-level matrix \eqref{eq:heff_A} contains $\Omega_{12}/2$.
+
+% TODO: Confirm the physical meaning of delta_13 and the unit of time, and that
+% the coupling convention (Omega, not Omega/2) is intended in the notebook.
+
+The parameters are defined in the code as multiples of $\gamma_2$ and $\gamma_3$ and are listed in \autoref{tab:params3L}. 
+
+\begin{table}[H]
+  \centering
+  \caption{Parameters of the three-level simulation (dimensionless units).}
+  \label{tab:params3L}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Symbol & Value \\
+    \midrule
+    Decay rates & $\gamma_2,\ \gamma_3$ & 1, 2 \\
+    Couplings & $\Omega_{12},\ \Omega_{23}$ & $\gamma_2$, $\gamma_3$ \\
+    Detuning parameters & $\delta_{12},\ \delta_{13}$ & $\gamma_2$, $\gamma_3$ \\
+    Time step & $dt$ & 0.01 \\
+    Total time & $T$ & 25 \\
+    Initial state & $\ket{\psi(0)}$ & $(1,0,0)^{T}=\ket{1}$ \\
+    % Renormalisation & --- & not applied \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Numerical Method}
+\label{sec:threelevel_method}
+
+The initial state is $\ket{1}$, i.e.\ $c_1(0)=1$ and $c_2(0)=c_3(0)=0$. The state is advanced with the same forward Euler update as in \eqref{eq:euler},
+\begin{equation}
+  \ket{\psi(t+dt)}=\ket{\psi(t)}-\ii\,dt\,\Heff\ket{\psi(t)},
+  \label{eq:3l_euler}
+\end{equation}
+with $dt=0.01$. The populations are calculated from the stored amplitudes as
+\begin{equation}
+  P_i(t)=|c_i(t)|^{2}, \qquad i=1,2,3,
+  \label{eq:3l_pop}
+\end{equation}
+and are plotted against time in \autoref{fig:three_level_population}.
+
+\section{Results and Discussion}
+\label{sec:threelevel_results}
+
+% FIGURE FROM numerical.ipynb (population versus time).
+% Replace assets/three_level_population.png with your graph; change [0.80] to resize.
+\begin{figure}[htbp]
+  \centering
+  \safefig[0.80]{three_level_population.png}{Three-level system: populations P1, P2, P3 versus time (Euler evolution)}
+  \caption{Populations $|c_1(t)|^2$, $|c_2(t)|^2$ and $|c_3(t)|^2$ of the three-level system, obtained from the forward Euler evolution under the effective Hamiltonian.}
+  \label{fig:three_level_population}
+\end{figure}
+
+In \autoref{fig:three_level_population} the horizontal axis is time and the vertical axis is the population. The population of level 1 starts at 1 and falls quickly to about 0.2 near $t\approx2$. It then decreases more slowly, is below 0.1 after $t\approx5$, and is close to zero beyond $t\approx10$. Level 2 gains population first, reaching a maximum of about 0.17 near $t\approx0.7$, and level 3 follows with a maximum of about 0.2 near $t\approx1.3$. This order is consistent with the coupling pattern in \eqref{eq:3l_heff}, in which level 3 is reached only through level 2. After the first few time units all three populations decay towards zero.
+
+% TODO: Confirm the approximate values read from the figure.
+
+The populations in \autoref{fig:three_level_population} are unnormalised. Because $\Heff$ is not Hermitian, the norm $\sum_i|c_i|^2$ is not conserved, and in the figure it is below 1 at all later times and tends to zero. The curves therefore show the evolution of the unnormalised state under $\Heff$, as in \autoref{fig:euler_evolution} for the two-level case, and not the populations of a physical state. 
+
+
+
+
+
+
+
+% ===== NEW SECTION: EFFECT OF LASER PHASE NOISE =====
+\chapter{Effect of Laser Phase Noise on Qubit Operations}
+\label{sec:phasenoise}
+
+Coherent single-qubit operations are driven by an external field, usually a laser, and imperfections of this field are passed on to the qubit.
+
+The driving field has a carrier frequency and a phase $\varphi(t)$. Phase noise means that $\varphi(t)$ fluctuates randomly, so the field is not a perfect sinusoid. This is equivalent to a fluctuating frequency $\nu(t)=\nu_0+\delta\nu(t)$, because the phase is the time integral of the frequency deviation. The noise is described by a power spectral density (PSD), which shows how the noise power is distributed over the frequency $f$. The PSDs of the frequency noise, $S_{\delta\nu}(f)$, and of the phase noise, $S_{\varphi}(f)$, are related by
+\begin{equation}
+  \varphi(t)=2\pi\int_{t_0}^{t}\delta\nu(t')\,\dd t', \qquad
+  S_{\delta\nu}(f)=f^{2}S_{\varphi}(f).
+  \label{eq:pn_phasefreq}
+\end{equation}
+Two spectral shapes are considered. White noise has a flat frequency-noise spectrum, $S_{\delta\nu}(f)=h_0$. ``Servo bumps'' are peaks at a finite frequency that come from the limited bandwidth of the feedback loop used to stabilise the laser, and they are modelled as Gaussian peaks.
+
+For a resonant drive in the rotating-wave approximation, the phase fluctuation moves the rotation axis of the qubit around the equator of the Bloch sphere. In a frame that follows the phase, the Hamiltonian is (with $\hbar=1$)
+\begin{equation}
+  H \approx \frac{\Omega_0}{2}\,\sigma_x-\pi\,\delta\nu(t)\,\sigma_z ,
+  \label{eq:pn_hamil}
+\end{equation}
+where $\Omega_0$ is the Rabi frequency. The frequency noise therefore acts as a small $\sigma_z$ term that tilts the rotation axis away from the intended one, which degrades the coherence of the Rabi oscillation and produces a gate error $\mathcal{E}=1-F$, where $F$ is the fidelity with respect to the ideal operation.
+
+
+
+
+% ===== CHAPTER 5: OVERALL STATUS AND CONCLUSION =====
+\chapter{Overall Status and Conclusion}
+\vspace{-4mm}
+
+\label{ch:conclusion}
+\vspace{-10mm}
+
+\section{Summary of Work Completed}
+
+\vspace{-6mm}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Status of the project.}
+  \label{tab:status}
+  \small
+  \begin{tabular}{@{}p{5.0cm}p{4.2cm}p{5.2cm}@{}}
+    \toprule
+    Completed (own simulations) & Reviewed from literature & Remaining \\
+    \midrule
+    Forward Euler evolution of a driven two-level system under $\Heff$ &
+      Effect of laser phase noise on Rabi oscillations and gate fidelity &
+      Explicit single-qubit gates (X, Y, Z, Hadamard) \\[4pt]
+   
+      
+    MCWF implementation with a spontaneous-emission collapse operator & &
+      Validation of the MCWF results against the Lindblad master equation \\[4pt]
+    Single trajectories showing quantum jumps & &
+      MCWF treatment of the three-level system (collapse operators, jumps, normalised states) \\[4pt]
+    Ensemble averages for $N=10$ to $10\,000$ & &
+      Inclusion of laser phase noise in the simulations \\[4pt]
+    Forward Euler evolution of a three-level system under $\Heff$  & & 
+    Gate fidelity under spontaneous emission and dephasing\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\vspace{-8mm}
+
+\section{Main Findings}
+\vspace{-2mm}
+  
+\begin{enumerate}
+
+  \item The MCWF simulation reproduces the qualitative features of the model: coherent population transfer between the ground and excited states and random quantum jumps due to spontaneous emission that reset the system to the ground state.
+  \item Individual runs differ because the jumps are random, and averages over a small number of trajectories show noticeable statistical fluctuations.
+  \item Increasing the number of trajectories from 10 to 10\,000 reduces the fluctuations, and the populations approach approximately $P(g)\approx0.67$ and $P(e)\approx0.33$.
+  \item In the three-level system, evolved with the same Euler scheme and without renormalisation, population first moves from level 1 to level 2 and then to level 3, and all three populations then decay towards zero. The norm is not conserved, so these are unnormalised populations and not those of a physical state.
+
+\end{enumerate}
+
+
+\section{Limitations of the Present Work}
+\vspace{-2mm}
+
+\begin{itemize}
+  \item The MCWF simulations are for a two-level system under resonant driving with $\Omega=\gamma$. No explicit single-qubit gate operation has been simulated so far.
+\vspace{-1mm}
+  \item Spontaneous emission is the only dissipative process included in the MCWF simulations. Dephasing and laser phase noise have not been included.
+  \vspace{-1mm}
+  \item The three-level calculation is a deterministic Euler evolution under $\Heff$. It contains no collapse operators, quantum jumps or trajectory averaging.
+  
+  \item The MCWF results have not been validated against the Lindblad master equation.
+\end{itemize}
+
+\section{Future Scope}
+\label{sec:future}
+\vspace{-4mm}
+The planned continuation is the following.
+\vspace{-3mm}
+\begin{itemize}
+  \item Extend the simulation to single-qubit gates such as X, Y, Z and Hadamard.
+  \item Study gate fidelity under spontaneous emission and dephasing.
+  \item Validate the MCWF results against the Lindblad master equation.
+  \item Extend the three-level calculation to an MCWF treatment by adding collapse operators for the decaying levels and renormalising the state, so that it can be compared with the two-level results.
+  \item Consider laser phase noise as an additional error source in the gate study, guided by the dependence of the gate error on the noise spectrum and the Rabi.
+\end{itemize}
+
+% TODO: The two items above are proposals that are not in the project
+% presentation; confirm with your supervisor or delete them.
+\vspace{-4mm}
+\section{Conclusion}
+
+The MCWF method has been implemented for a driven two-level system with spontaneous emission. The simulations show quantum jumps and coherent population transfer along single trajectories. Averaging over 10 to 10\,000 trajectories shows that the statistical fluctuations decrease with the number of trajectories, and the populations approach approximately 0.67 in the ground state and 0.33 in the excited state. A three-level system was also evolved under an effective non-Hermitian Hamiltonian, which shows population transfer between the levels together with loss of norm; this calculation does not yet include jumps. A review of the literature shows how laser phase noise would affect coherent single-qubit rotations, but phase noise has not been implemented here. These results establish a working simulation of noisy two-level dynamics on which the later parts of the project depend. Explicit single-qubit gate operations, the analysis of gate fidelity under spontaneous emission and dephasing, and the validation against the Lindblad master equation remain to be done.
+
+% ============================================================================
+%  BIBLIOGRAPHY (placeholder: no references were supplied)
+% ============================================================================
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\begin{thebibliography}{9}
+
+\bibitem{Jiang2023PRA}
+X.~Jiang, J.~Scott, M.~Friesen, and M.~Saffman,
+Sensitivity of quantum gate fidelity to laser phase and intensity noise,
+Phys.\ Rev.\ A \textbf{107}, 042611 (2023).
+% \href{https://doi.org/10.1103/PhysRevA.107.042611}{doi:10.1103/PhysRevA.107.042611}.
+
+
+\bibitem{jupyterNotebook}
+
+The simulations were written in Python in a \href{https://github.com/naitikkrishesh/monte_carlo_simulation}{Jupyter notebook} . NumPy and Matplotlib was used for the array operations, complex arithmetic, random-number generation and plots.
+
+
+
+\end{thebibliography}
+
+% TODO: Fill in the bibliography. To use it, replace the paragraph above with
+% a thebibliography environment, for example:
+%
+% \begin{thebibliography}{9}
+%   \bibitem{key1} Author(s), Title, Journal \textbf{volume}, pages (year).
+% \end{thebibliography}
+%
+% and cite with \cite{key1}. Only add references that you have verified.
+
+% ============================================================================
+%  APPENDIX A: CODE LISTINGS
+% ============================================================================
+% \appendix
+% \chapter{Simulation Code Excerpts}
+% \label{app:code}
+
+% The excerpts below are taken from the Jupyter notebook used for the simulations. Plotting commands and \texttt{print} statements are omitted.
+
+% \section{Evolution Under the Effective Hamiltonian}
+
+% \begin{lstlisting}
+% import numpy as np
+% import matplotlib.pyplot as plt
+
+% def evaluate_state(H_eff, psi, time, dt, omega12, Delta, gamma):
+%     states = [psi]
+%     time_for_x_axis = [0]
+
+%     for t in np.arange(0, time, dt):
+%         psi = psi - 1j * (H_eff @ psi) * dt
+
+%         time_for_x_axis.append(t)
+%         states.append(psi)
+
+%     return np.array(time_for_x_axis), np.array(states)
+
+% # Parameters
+% dt = 0.01
+% time = 25
+% omega12 = 2.0
+% Delta = 2.0
+% gamma = 0.5
+
+% H_eff = np.array([
+%     [0, omega12/2],
+%     [omega12/2, -(Delta/2) - (1j*gamma/2)]
+% ])
+
+% psi = np.array([1, 0])
+% time_for_x_axis, states = evaluate_state(H_eff, psi, time, dt,
+%                                          omega12, Delta, gamma)
+% p0 = np.abs(states[:, 0])**2
+
+% # Analytical decay curve
+% t = time_for_x_axis
+% P = np.exp(-gamma * t)
+% \end{lstlisting}
+
+% \section{MCWF Trajectories}
+
+% \begin{lstlisting}
+% def QJump_using_collapse_operator(Ntraj, steps, gamma):
+%     # lowering operator
+%     sigma_minus = np.array([[0, 1],
+%                             [0, 0]], dtype=complex)
+%     # raising operator
+%     sigma_plus = np.array([[0, 0],
+%                            [1, 0]], dtype=complex)
+
+%     # Collapse operator (spontaneous emission)
+%     C = np.sqrt(gamma) * sigma_minus
+
+%     # Hamiltonian (RWA)
+%     H = (Omega / 2) * (sigma_plus + sigma_minus)
+
+%     # effective non-Hermitian Hamiltonian
+%     H_eff = H - 1j * (C.conj().T @ C) / 2
+
+%     psi0 = np.array([1, 0], dtype=complex)
+
+%     excited_pop_all = np.zeros((Ntraj, steps))
+%     ground_pop_all = np.zeros((Ntraj, steps))
+
+%     for traj in range(Ntraj):
+%         psi = psi0.copy()
+
+%         for t in range(steps):
+%             # Non-unitary evolution
+%             psi_next = psi - 1j * dt * (H_eff @ psi)
+
+%             # Norm squared
+%             norm2 = np.vdot(psi_next, psi_next).real
+
+%             # Decide if a jump occurs
+%             if np.random.rand() < 1 - norm2:
+%                 # Quantum jump
+%                 psi = C @ psi
+%                 psi = psi / np.linalg.norm(psi)
+%             else:
+%                 # No jump, normalize the state
+%                 psi = psi_next / np.sqrt(norm2)
+
+%             excited_pop_all[traj, t] = abs(psi[1])**2
+%             ground_pop_all[traj, t] = abs(psi[0])**2
+%     return excited_pop_all, ground_pop_all
+
+% # Parameters
+% gamma = 5.2e6          # Decay rate
+% Omega = 1 * gamma      # Rabi frequency
+% dt = 0.01 / gamma      # Time step
+% T = 20 / gamma         # Total time
+% steps = round(T / dt)
+% Ntraj = 10_000         # Number of trajectories
+
+% # Averaging over all trajectories
+% avg_excited_pop, avg_ground_pop = QJump_using_collapse_operator(
+%     Ntraj, steps, gamma)
+% avg_excited_pop = np.mean(avg_excited_pop, axis=0)
+% avg_ground_pop = np.mean(avg_ground_pop, axis=0)
+
+% # Time axis (plotted as time * gamma)
+% time = dt * np.arange(1, steps + 1)
+% \end{lstlisting}
+
+\end{document}

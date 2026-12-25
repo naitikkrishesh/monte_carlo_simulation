@@ -1,0 +1,1323 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==================================================
+% Packages
+% ==================================================
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm,braket}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black
+]{hyperref}
+
+% ==================================================
+% Document Settings
+% ==================================================
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{15pt}
+
+% ==================================================
+% Header and Footer
+% ==================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Quantum Computing}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+% ==================================================
+% Python Code Settings
+% ==================================================
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{black!3},
+    keywordstyle=\color{blue!80!black},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{orange!80!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    rulecolor=\color{black!25},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+% ==================================================
+% Question Environment
+% ==================================================
+\newcounter{question}[subsection]
+
+\newenvironment{question}{
+    \refstepcounter{question}
+    \begin{tcolorbox}[
+        breakable,
+        colback=white,
+        colframe=black!45,
+        colbacktitle=black!5,
+        coltitle=black,
+        boxrule=0.5pt,
+        fonttitle=\bfseries,
+        title={Question \thequestion}
+    ]
+}{
+    \end{tcolorbox}
+}
+
+% ==================================================
+% Options Environment
+% ==================================================
+\newenvironment{options}{
+    \begin{enumerate}[label=(\Alph*),leftmargin=*]
+}{
+    \end{enumerate}
+}
+
+% ==================================================
+% Solution Environment
+% ==================================================
+\newenvironment{solution}{
+    \begin{tcolorbox}[
+        breakable,
+        colback=black!2,
+        colframe=black!25,
+        colbacktitle=black!5,
+        coltitle=black,
+        boxrule=0.5pt,
+        fonttitle=\bfseries,
+        title=Solution
+    ]
+}{
+    \end{tcolorbox}
+}
+
+% ==================================================
+% Custom Commands
+% ==================================================
+\newcommand{\answer}[1]{
+    \par\textbf{Answer:} #1\par
+}
+
+\newcommand{\revisionnote}[1]{
+    \par\textbf{Revision note:} #1\par
+}
+
+% ==================================================
+% Title
+% ==================================================
+\title{
+    \Huge\bfseries Quantum Computing \\[12pt]
+    Notes \\[6pt]
+    \Large By Naitik Krishesh
+}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\renewcommand{\contentsname}{Index}
+\tableofcontents
+\clearpage
+
+% ==================================================
+% Chapter 1
+% ==================================================
+\chapter{Paper 1}
+
+\begin{tcolorbox}[
+    colback=black!2,
+    colframe=black!40,
+    boxrule=0.5pt
+]
+
+\textbf{Title:} Sensitivity of Quantum Gate Fidelity 
+to Laser Phase and Intensity Noise
+
+\textbf{Authors:} X. Jiang, J. Scott, Mark Friesen, 
+and M. Saffman
+
+\textbf{Affiliation:} Department of Physics, 
+University of Wisconsin--Madison.
+
+\end{tcolorbox}
+
+% ==================================================
+% Fidelity
+% ==================================================
+\subsubsection{02/12/2026}
+\section{Fidelity}
+
+Fidelity in a quantum circuit is a measure of how closely 
+the actual quantum state or operation matches the desired 
+(ideal) quantum state or operation.
+
+In a real quantum computer, quantum gates are affected by 
+noise, decoherence, relaxation and imperfect control. 
+Fidelity quantifies the effect of these imperfections.
+
+Its value ranges between 0 and 1:
+
+\[
+    0 \leq F \leq 1
+\]
+
+\begin{itemize}
+    \item $F=1$: Perfect agreement with the ideal state.
+    \item $F=0$: The actual and ideal states are orthogonal.
+    \item $F=0.99$: Very high fidelity (99\%).
+\end{itemize}
+
+% ==================================================
+% Quantum State Fidelity
+% ==================================================
+\subsection{Quantum State Fidelity}
+
+Consider an ideal output state 
+$\ket{\psi_{\text{ideal}}}$ and an actual output state 
+$\ket{\psi_{\text{actual}}}$.
+
+For two pure states, fidelity is defined as
+
+\[
+    \boxed{
+        F =
+        \left|
+        \braket{\psi_{\text{ideal}}|
+        \psi_{\text{actual}}}
+        \right|^2
+    }
+\]
+
+It is the squared overlap between two quantum states.
+
+% ==================================================
+% Qiskit Implementation
+% ==================================================
+\subsection{Qiskit Implementation}
+
+\begin{lstlisting}
+from qiskit.quantum_info import Statevector, state_fidelity
+import numpy as np
+
+ideal = Statevector([1/np.sqrt(2), 1/np.sqrt(2)])
+
+actual = Statevector([np.sqrt(0.8), np.sqrt(0.2)])
+
+F = state_fidelity(ideal, actual)
+
+print(F)
+\end{lstlisting}
+
+\begin{tcolorbox}[
+    colback=black!2,
+    colframe=black!40,
+    boxrule=0.5pt
+]
+\textbf{Our target is to maximize fidelity and minimize errors.}
+\end{tcolorbox}
+
+
+
+
+% ==================================================
+% Laser Noise Analysis
+% ==================================================
+\section{Laser Noise Analysis}
+
+The self-heterodyne interferometer is a powerful tool 
+for characterizing laser noise. In a typical arrangement, the heterodyne circuit outputs a current $I(t)$ (or normalized current $i(t)$) containing the noise signal.
+
+The resulting power spectral density (PSD),$S_i(f)$,
+provides a convenient proxy for laser field and 
+frequency fluctuations, represented by $S_E(f) \quad \text{and} \quad S_{\delta\nu}(f)$, respectively, although the correspondence is not 
+one-to-one.
+
+
+Phase fluctuations may be analyzed in 
+terms of fluctuations of the frequency,
+
+\[
+    \nu(t) = \nu_0 + \delta\nu(t),
+\]
+
+which are related to phase fluctuations through the 
+relation
+
+\begin{equation}
+    \boxed{
+        \phi(t) =
+        \int_{t_0}^{t_0+t} 2\pi\delta\nu(t')\,dt'
+    }
+\end{equation}
+
+where $t_0$ is a reference time.
+
+The fluctuations of $\delta\nu(t)$ (or $\phi(t)$) 
+have a direct influence on the Rabi oscillations 
+and must therefore be carefully characterized.
+
+
+% ==================================================
+% White Noise
+% ==================================================
+\subsubsection{09/12/2026}
+
+\subsection{White Noise}
+
+In the context of laser phase noise and qubit control,
+white noise is defined and analyzed as follows.
+
+\subsubsection{Spectral Definition}
+
+White noise is modeled as a constant, flat background
+spectrum of laser frequency fluctuations with a constant
+power spectral density (PSD),
+
+\[
+    \boxed{S_{\delta\nu}(f)=h_0}
+\]
+
+It represents the underlying baseline noise floor of the
+laser field, which operates alongside structured features
+such as servo bumps.
+
+\subsubsection{Effect on Laser Line Shape}
+
+Frequency fluctuations are related to phase noise through
+the relation
+
+\[
+    S_{\delta\nu}(f)=f^2 S_{\phi}(f).
+\]
+
+Therefore, flat white frequency noise produces a phase
+noise spectrum given by
+
+\[
+    \boxed{S_{\phi}(f)=\frac{h_0}{f^2}}
+\]
+
+This results in a fundamental Lorentzian broadening of
+the laser field's spectral line shape $S_E(f)$, with a
+full width at half maximum (FWHM) linewidth of
+
+\[
+    \boxed{\Delta\nu_{\mathrm{FWHM}}=2\pi h_0}
+\]
+
+\subsubsection{Bandwidth Limitations}
+
+Both unrestricted white noise and bandwidth-limited
+white noise are considered.
+
+For bandwidth-limited white noise, the power spectral
+density is given by
+
+\[
+    \boxed{
+        S_{\delta\nu}(f)=
+        \begin{cases}
+            h_0, & |f|\leq f_c,\\
+            0,   & |f|>f_c.
+        \end{cases}
+    }
+\]
+
+where $f_c$ is the cutoff frequency.
+
+The operational impact depends on the relative magnitude
+of the cutoff frequency and the qubit drive's Rabi
+frequency $\Omega_0$.
+
+\begin{itemize}
+    \item \textbf{Wide-bandwidth regime:}
+    \[
+        2\pi f_c \gg \Omega_0
+    \]
+
+    \item \textbf{Quasistatic regime:}
+    \[
+        2\pi f_c \ll \Omega_0
+    \]
+\end{itemize}
+
+\subsubsection{Impact on Qubit Gate Fidelity}
+
+Phase fluctuations arising from white noise shift the
+driving axis in the qubit Hamiltonian, inducing
+decoherence and gate errors during single- and
+two-photon Rabi oscillations.
+
+To achieve high-fidelity gate operations with errors
+below $10^{-4}$ such as for two-qubit entangling Rydberg gates,
+stringent requirements are placed on the laser's
+white-noise floor, requiring levels as low as
+
+\[
+    \boxed{
+        h_0 \leq 5\,\frac{\mathrm{Hz}^2}{\mathrm{Hz}}
+    }
+\]
+
+
+% ==================================================
+% Time-Domain White Laser Noise
+% ==================================================
+\subsection{Time-Domain Realization of White Laser Noise}
+
+Figure~\ref{fig:white_laser_noise} shows the time-domain
+realization of white laser frequency noise generated
+using the \texttt{generate\_white\_noise()} function.
+
+Unlike servo-bump noise, which exhibits smooth and
+correlated oscillations, white noise fluctuates rapidly
+and randomly around zero without any obvious periodicity.
+
+% ==================================================
+% Figure
+% ==================================================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/white_laser_noise.png}
+    \caption{Time-domain realization of white laser
+    frequency noise.}
+    \label{fig:white_laser_noise}
+\end{figure}
+
+% ==================================================
+% Understanding the Axes
+% ==================================================
+\subsubsection{Understanding the Axes}
+
+\begin{itemize}
+    \item \textbf{X-axis - Time ($\mu$s):}
+    The noise is simulated for approximately $3.8\,\mu$s.
+
+    \item \textbf{Y-axis - Frequency fluctuation (Hz):}
+    The instantaneous deviation of the laser frequency
+    from its nominal frequency.
+\end{itemize}
+
+Mathematically,
+
+\[
+    \nu(t)=\nu_0+\delta\nu(t),
+\]
+
+where $\delta\nu(t)$ represents the white frequency noise.
+
+% ==================================================
+% Key Observations
+% ==================================================
+\subsubsection{Key Observations from the Graph}
+
+\begin{itemize}
+    \item The signal fluctuates around zero.
+
+    \item Most fluctuations lie approximately between
+    $-3$ MHz and $+3$ MHz.
+
+    \item The largest positive fluctuation is approximately
+    $+5$ MHz.
+
+    \item The largest negative fluctuation is approximately
+    $-6$ MHz.
+
+    \item There is no visible periodicity or long-term
+    drift over the plotted interval.
+
+    \item Consecutive samples fluctuate independently
+    in the noise-generation model.
+\end{itemize}
+
+% ==================================================
+% Origin of Random Fluctuations
+% ==================================================
+\subsubsection{Why Does the Signal Look So Random?}
+
+Each noise sample is independently drawn from a
+Gaussian distribution:
+
+\[
+    \boxed{
+        \delta\nu_n \sim
+        \mathcal{N}\left(
+            0,\frac{h_0}{2\Delta t}
+        \right)
+    }
+\]
+
+The standard deviation is
+
+\[
+    \boxed{
+        \sigma=\sqrt{\frac{h_0}{2\Delta t}}
+    }
+\]
+
+Since each sample is generated independently, there is
+no memory of the previous sample.
+
+Connecting these samples with lines produces the dense,
+jagged waveform observed in Figure~\ref{fig:white_laser_noise}.
+
+% ==================================================
+% Frequency-Domain Interpretation
+% ==================================================
+\subsubsection{Frequency-Domain Interpretation}
+
+White noise has a constant theoretical power spectral
+density (PSD):
+
+\[
+    \boxed{S_{\delta\nu}(f)=h_0}
+\]
+
+Unlike servo-bump noise, which concentrates its power
+around $f_g$, white noise distributes its power
+uniformly across the represented frequency range.
+
+% ==================================================
+% Effect of Parameters
+% ==================================================
+\subsubsection{Effect of $h_0$ and $\Delta t$}
+
+From the standard deviation,
+
+\[
+    \sigma=\sqrt{\frac{h_0}{2\Delta t}},
+\]
+
+the following observations can be made:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{0.30\textwidth}|
+                     p{0.60\textwidth}|}
+        \hline
+        \textbf{Parameter Change} &
+        \textbf{Effect} \\
+        \hline
+
+        Increase $h_0$ &
+        Larger fluctuations. \\
+        \hline
+
+        Decrease $h_0$ &
+        Smaller fluctuations. \\
+        \hline
+
+        Decrease $\Delta t$ &
+        Larger sample-to-sample fluctuations. \\
+        \hline
+
+        Increase $\Delta t$ &
+        Smaller sample-to-sample fluctuations. \\
+        \hline
+    \end{tabular}
+    \caption{Effect of $h_0$ and $\Delta t$ on white
+    laser frequency noise.}
+    \label{tab:white_noise_parameters}
+\end{table}
+
+A smaller time step corresponds to a larger represented
+frequency bandwidth.
+
+% ==================================================
+% Comparison
+% ==================================================
+\subsubsection{White Noise vs. Servo-Bump Noise}
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{0.26\textwidth}|
+                     p{0.29\textwidth}|
+                     p{0.30\textwidth}|}
+        \hline
+        \textbf{Property} &
+        \textbf{White Noise} &
+        \textbf{Servo-Bump Noise} \\
+        \hline
+
+        Time-domain behaviour &
+        Jagged and rapidly fluctuating &
+        Smooth and quasi-oscillatory \\
+        \hline
+
+        Temporal correlation &
+        Independent samples &
+        Correlated samples \\
+        \hline
+
+        PSD &
+        Flat &
+        Gaussian-shaped peak \\
+        \hline
+
+        Parameters &
+        \texttt{h0} &
+        \texttt{hg}, \texttt{fg},
+        \texttt{sigma\_g} \\
+        \hline
+
+        Frequency content &
+        Broadband &
+        Concentrated around $f_g$ \\
+        \hline
+    \end{tabular}
+    \caption{Comparison between white noise and
+    servo-bump noise in the time and frequency domains.}
+    \label{tab:white_vs_servo_noise}
+\end{table}
+
+In the two simulated plots, white noise has a larger
+observed amplitude than servo-bump noise. This depends
+on the chosen PSD parameters and sampling interval,
+rather than being an inherent property of white noise.
+
+% ==================================================
+% Physical Significance
+% ==================================================
+\subsubsection{Physical Significance for the Qubit Simulation}
+
+White laser frequency noise introduces a rapidly
+varying detuning:
+
+\[
+    \delta\omega(t)=2\pi\delta\nu(t).
+\]
+
+This enters the single-qubit Hamiltonian as
+
+\[
+    H(t)=\frac{\Omega}{2}\sigma_x+
+    \frac{\delta\omega(t)}{2}\sigma_z.
+\]
+
+It can introduce random phase accumulation and reduce
+ensemble coherence.
+
+
+
+
+
+
+
+
+% ==================================================
+% Servo Bump
+% ==================================================
+\subsection{Servo Bump}
+
+A \textbf{servo bump} is a localized peak in a laser's
+phase and frequency noise spectrum caused by the active
+feedback loops and control circuitry used to lock and
+stabilize the laser.
+
+\subsubsection{Physical Origin}
+
+Servo bumps arise as electronic feedback artifacts from
+active laser stabilization components, such as:
+
+\begin{itemize}
+    \item Fast piezo actuators.
+    \item Electro-optic phase modulators (EOMs).
+\end{itemize}
+
+\subsubsection{Mathematical Representation}
+
+In noise modeling, a servo bump is represented as a
+Gaussian-shaped noise peak characterized by the following
+parameters:
+
+\begin{itemize}
+    \item $f_g$: Characteristic offset frequency.
+    \item $h_g$: Height of the noise peak.
+    \item $\sigma_g$: Width of the noise peak.
+    \item $s_g$: Integrated phase-noise power.
+\end{itemize}
+
+\subsubsection{Coherent Interaction}
+
+Unlike broadband white noise, which causes incoherent
+decay, the narrow bandwidth of servo-bump noise drives
+coherent state oscillations at the frequency $f_g$,
+creating interference effects with the qubit drive.
+
+\subsubsection{Resonance with Rabi Frequency}
+
+The gate error caused by a servo bump strongly depends
+on its spectral overlap with the qubit drive's Rabi
+frequency $\Omega_0$.
+
+The worst-case gate error occurs when the servo bump
+peak coincides with the Rabi frequency, i.e.,
+
+\[
+    \boxed{2\pi f_g \approx \Omega_0}
+\]
+
+\subsubsection{Experimental Mitigation}
+
+When the servo bump frequency $f_g$ is well separated
+from the Rabi frequency, its contribution to gate
+errors drops substantially.
+
+Consequently, the overall fidelity limit is set by
+the background white noise instead.
+
+Experimentally, this can be exploited by tuning the
+driving Rabi frequency, $ \frac{\Omega_0}{2\pi} $,
+to lie within a quiet spectral window away from the
+servo bump frequency $f_g$.
+
+
+% ==================================================
+% Time-Domain Servo-Bump Noise
+% ==================================================
+\subsection{Time-Domain Realization of Servo-Bump Noise}
+
+Figure~\ref{fig:servo_bump_time} shows the time-domain
+realization of servo-bump laser frequency noise generated
+using the \texttt{generate\_servo\_noise()} function.
+
+Unlike white noise, which fluctuates independently at each
+time step, servo-bump noise exhibits smooth, correlated
+oscillations because its power is concentrated around
+a particular frequency $f_g$.
+
+% ==================================================
+% Figure
+% ==================================================
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {assets/servo_bump_laser_noise.png}
+    \caption{Time-domain realization of servo-bump laser
+    frequency noise.}
+    \label{fig:servo_bump_time}
+\end{figure}
+
+% ==================================================
+% Understanding the Axes
+% ==================================================
+\subsubsection{Understanding the Axes}
+
+\begin{itemize}
+    \item \textbf{X-axis --- Time ($\mu$s):}
+    The evolution of the laser frequency fluctuations
+    over approximately $3.8\,\mu$s.
+
+    \item \textbf{Y-axis --- Frequency fluctuation (Hz):}
+    The instantaneous deviation of the laser frequency
+    from its nominal frequency.
+\end{itemize}
+
+Mathematically,
+
+\[
+    \nu(t)=\nu_0+\delta\nu(t),
+\]
+
+where
+
+\begin{itemize}
+    \item $\nu_0$ is the nominal laser frequency.
+    \item $\delta\nu(t)$ is the fluctuating frequency
+    shown in the graph.
+\end{itemize}
+
+A positive value means the laser frequency is above its
+nominal value, while a negative value means it is below
+its nominal value.
+
+% ==================================================
+% Key Observations
+% ==================================================
+\subsubsection{Key Observations from the Graph}
+
+\begin{itemize}
+    \item The frequency fluctuation varies approximately
+    between $-3.6\times10^5$ Hz and $+3.8\times10^5$ Hz.
+
+    \item The signal fluctuates around zero, with no
+    obvious persistent upward or downward trend.
+
+    \item The fluctuations are smooth rather than
+    sharply random.
+
+    \item The oscillation amplitude changes with time.
+
+    \item The signal exhibits a quasi-oscillatory nature
+    rather than a perfect sinusoidal waveform.
+\end{itemize}
+
+For example, at approximately $t=1.3\,\mu$s, the laser
+frequency is shifted upward by about $380$ kHz.
+At approximately $t=1.9\,\mu$s, it is shifted downward
+by about $360$ kHz.
+
+% ==================================================
+% Origin of the Oscillations
+% ==================================================
+\subsubsection{Why Does the Signal Oscillate?}
+
+The Gaussian power spectral density (PSD) used to model
+the servo bump is
+
+\[
+    S(f)=h_g\exp\left[
+        -\frac{(f-f_g)^2}{2\sigma_g^2}
+    \right].
+\]
+
+Most of the noise power is concentrated around $f_g$.
+
+When the inverse fast Fourier transform (IFFT) is
+performed, frequency components close to $f_g$ combine
+to produce a smooth but irregular waveform.
+
+Each component has a random amplitude and phase.
+
+If there were only one frequency component, the signal
+would be sinusoidal:
+
+\[
+    \delta\nu(t)=A\sin(2\pi f_g t+\phi).
+\]
+
+However, the generated noise contains multiple nearby
+frequency components:
+
+\[
+    \delta\nu(t)=
+    \sum_k A_k\cos(2\pi f_k t+\phi_k).
+\]
+
+This explains why the amplitude and spacing between
+successive peaks are not perfectly constant.
+
+\begin{itemize}
+    \item \textbf{Positive peaks:}
+    The laser frequency is above its nominal frequency.
+
+    \item \textbf{Negative peaks:}
+    The laser frequency is below its nominal frequency.
+
+    \item \textbf{Unequal peak heights:}
+    Random Fourier coefficients cause constructive and
+    destructive interference.
+
+    \item \textbf{Smooth variation:}
+    High-frequency components outside the Gaussian band
+    are strongly suppressed.
+\end{itemize}
+
+The approximate oscillation period for a narrow
+servo bump is
+
+\[
+    \boxed{T_g=\frac{1}{f_g}}
+\]
+
+For example, if $f_g=10^6$ Hz, then
+
+\[
+    T_g=\frac{1}{10^6}
+       =10^{-6}\,\text{s}
+       =1\,\mu\text{s}.
+\]
+
+% ==================================================
+% Effect of Parameters
+% ==================================================
+\subsubsection{Effect of Servo-Bump Parameters}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{0.20\textwidth}|
+                     p{0.70\textwidth}|}
+        \hline
+        \textbf{Parameter} &
+        \textbf{Effect on the Signal} \\
+        \hline
+
+        \texttt{hg} &
+        Increasing it increases the typical fluctuation
+        amplitude. \\
+        \hline
+
+        \texttt{fg} &
+        Increasing it generally makes the signal
+        oscillate faster. \\
+        \hline
+
+        \texttt{sigma\_g} &
+        Increasing it broadens the frequency band and
+        generally reduces the correlation time. \\
+        \hline
+
+        \texttt{dt} &
+        Determines the sampling interval and maximum
+        resolvable frequency. \\
+        \hline
+
+        \texttt{steps} &
+        Determines the duration of the returned signal
+        for a fixed time step. \\
+        \hline
+
+        \texttt{rng} &
+        Changes the random realization, including the
+        locations and heights of peaks. \\
+        \hline
+    \end{tabular}
+    \caption{Effect of different parameters on the
+    time-domain servo-bump noise.}
+    \label{tab:servo_bump_parameters}
+\end{table}
+
+% ==================================================
+% Noise Amplitude
+% ==================================================
+\subsubsection{Amplitude of the Frequency Fluctuations}
+
+The amplitude depends on the integrated PSD, rather
+than only on its peak height.
+
+For a one-sided PSD, when the Gaussian bump lies
+well inside the sampled frequency range,
+
+\[
+    \operatorname{Var}(\delta\nu)
+    \approx h_g\sqrt{2\pi}\sigma_g.
+\]
+
+Therefore, the standard deviation of the frequency
+fluctuations is approximately
+
+\[
+    \boxed{
+        \sigma_{\delta\nu}
+        \approx\sqrt{h_g\sqrt{2\pi}\sigma_g}
+    }
+\]
+
+Increasing either $h_g$ or $\sigma_g$ increases the
+total noise power, assuming the bump remains within
+the sampled frequency range.
+
+The maximum fluctuation of approximately $375$ kHz
+and minimum fluctuation of approximately $-360$ kHz
+in the graph represent instantaneous frequency
+deviations, not the servo-bump centre frequency.
+
+% ==================================================
+% Physical Significance
+% ==================================================
+\subsubsection{Physical Significance for the Qubit Simulation}
+
+The frequency fluctuations introduce a time-dependent
+detuning into the single-qubit Hamiltonian:
+
+\[
+    H(t)=\frac{\Omega}{2}\sigma_x+
+    \frac{\delta\omega(t)}{2}\sigma_z,
+\]
+
+where
+
+\[
+    \delta\omega(t)=2\pi\delta\nu(t).
+\]
+
+The positive and negative frequency fluctuations
+change the instantaneous detuning of the laser
+relative to the qubit transition.
+
+For example, a frequency fluctuation of $380$ kHz
+corresponds to
+
+\begin{align*}
+    \delta\omega
+    &=2\pi(380\times10^3)\\
+    &\approx2.39\times10^6\,\text{rad/s}.
+\end{align*}
+
+This time-dependent detuning can affect the qubit's
+phase and the fidelity of the intended operation.
+
+% ==================================================
+% Verification of the Generated Noise
+% ==================================================
+\subsubsection{Verification of the Servo-Bump Noise}
+
+The time-domain plot alone cannot confirm whether
+the spectral normalization is correct.
+
+To verify that the generated noise matches the
+intended servo bump, the power spectral density
+can be calculated using
+\texttt{scipy.signal.welch()} and compared with
+the input Gaussian PSD.
+
+% ==================================================
+% Understanding White Noise and Servo-Bump Noise
+% ==================================================
+\subsection{Understanding White Noise and Servo-Bump Noise}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]
+    {assets/white_noise_servo_bump.png}
+    \caption{white noise forms a constant background noise floor,
+whereas servo-bump noise appears as a localized peak
+centered at the characteristic frequency $f_g$.}
+    \label{fig:white_noise_servo_bump}
+\end{figure}
+
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{0.22\textwidth}|
+                     p{0.30\textwidth}|
+                     p{0.35\textwidth}|}
+        \hline
+        \rowcolor{black!10}
+        \textbf{Property} &
+        \textbf{White Noise} &
+        \textbf{Servo-Bump Noise} \\
+        \hline
+
+        Frequency spectrum &
+        Flat &
+        Localized Gaussian-like peak \\
+        \hline
+
+        Origin &
+        Broadband laser fluctuations &
+        Laser stabilization feedback \\
+        \hline
+
+        Time correlation &
+        Ideally uncorrelated &
+        Temporally correlated \\
+        \hline
+
+        Effect &
+        Dephasing and damping &
+        Frequency-dependent coherent errors \\
+        \hline
+
+        Parameters &
+        Noise spectral density &
+        Height, centre frequency and width \\
+        \hline
+
+    \end{tabular}
+    \caption{Comparison between white noise and
+    servo-bump noise.}
+    \label{tab:noise_comparison}
+\end{table}
+
+The total laser frequency fluctuation can be modeled as
+\[
+    \boxed{
+        \delta\nu(t) =
+        \delta\nu_w(t) + \delta\nu_g(t)
+    }
+\]
+where
+\begin{itemize}
+    \item $\delta\nu_w(t)$ represents white noise.
+    \item $\delta\nu_g(t)$ represents Gaussian
+    servo-bump noise.
+\end{itemize}
+
+
+% ==================================================
+% Simulation of White and Servo-Bump Laser Noise
+% ==================================================
+\section{Simulation of White and Servo-Bump Laser Noise
+in a Two-Level System}
+
+\subsection{Modified Hamiltonian with Laser Noise}
+
+In this simulation, we consider laser frequency noise
+rather than laser intensity noise. In a frame following
+the laser phase, frequency fluctuations appear as a
+fluctuating detuning.
+
+The detuning fluctuation is defined as
+
+\[
+    \boxed{\delta\omega(t)=2\pi\delta\nu(t)}
+\]
+
+The Hamiltonian can then be written as
+\[
+    \boxed{
+        H(t)=
+        \underbrace{\frac{\Omega}{2}\sigma_x}
+        _{\text{Driving term}}
+        +
+        \underbrace{\frac{\delta\omega(t)}{2}\sigma_z}
+        _{\text{Detuning term}}
+    }
+\]
+
+where $\sigma_x$ and $\sigma_z$ are the Pauli matrices
+given by
+
+\[
+    \sigma_x=
+    \begin{pmatrix}
+        0 & 1\\
+        1 & 0
+    \end{pmatrix},
+    \qquad
+    \sigma_z=
+    \begin{pmatrix}
+        1 & 0\\
+        0 & -1
+    \end{pmatrix}.
+\]
+
+Substituting the Pauli matrices, the Hamiltonian in
+matrix form becomes
+
+\[
+    \boxed{
+        H(t)=
+        \frac{1}{2}
+        \begin{pmatrix}
+            \delta\omega(t) & \Omega\\
+            \Omega & -\delta\omega(t)
+        \end{pmatrix}
+    }
+\]
+
+% ==================================================
+% Modified Effective Hamiltonian
+% ==================================================
+\subsubsection{Modified Effective Hamiltonian}
+
+
+$
+    \boxed{  H_{\mathrm{eff}}(t)= H(t) - \frac{i}{2}C^\dagger C}
+$
+Where $
+\boxed{
+    C = \sqrt{\gamma} \sigma_-
+}
+$
+And
+$
+\boxed{
+    \sigma_- = 
+    \begin{pmatrix}
+        0 & 1\\
+        0 & 0
+    \end{pmatrix}
+}
+$
+
+
+The modified effective Hamiltonian in the presence
+of laser frequency noise becomes
+
+\[
+    \boxed{
+        H_{\mathrm{eff}}(t)=
+        \frac{1}{2}
+        \begin{pmatrix}
+            \delta\omega(t) & \Omega\\
+            \Omega & -\delta\omega(t)-i\gamma
+        \end{pmatrix}
+    }
+\]
+
+The collapse operator remains unchanged because
+spontaneous emission and classical laser frequency
+noise are two separate physical processes.
+
+
+
+
+
+% ==================================================
+% Generation of White Noise
+% ==================================================
+\subsection{Generation of White Noise}
+
+The white noise is generated using a Gaussian random
+distribution with zero mean and a standard deviation
+determined by $h_0$ and the time step $dt$.
+
+\subsubsection{Python Implementation}
+
+\begin{verbatim}
+def generate_white_noise(steps, dt, h0):
+    noise_std = np.sqrt(h0 / (2 * dt))
+    white_noise = rng.normal(
+        loc=0,
+        scale=noise_std,
+        size=steps
+    )
+    return white_noise
+\end{verbatim}
+
+\subsubsection{Calculation of Standard Deviation}
+The sampling frequency is
+\[
+f_s=\frac{1}{dt}.
+\]
+
+According to the Nyquist sampling theorem, the maximum frequency is
+\[
+f_{\mathrm{Nyquist}}=\frac{f_s}{2}
+=\frac{1}{2dt}.
+\]
+
+The variance of the sampled noise is therefore
+\[
+\sigma^2=\int_0^{f_{\mathrm{Nyquist}}}S_\nu(f)\,df.
+\]
+
+Since \(S_\nu(f)=h_0\),
+\[
+\sigma^2=h_0\int_0^{1/(2dt)}df.
+\]
+
+Therefore,
+The variance of the white noise is given by
+
+\[
+    \boxed{
+        \sigma^2 = \frac{h_0}{2dt}
+    }
+\]
+
+
+\subsubsection{Generation of Random Numbers}
+
+The following statement generates random numbers:
+
+\begin{lstlisting}[numbers=none]
+white_noise = rng.normal(
+    loc=0,
+    scale=noise_std,
+    size=steps
+)
+\end{lstlisting}
+
+Here, \texttt{rng.normal()} generates random numbers
+following a Gaussian (normal) distribution.
+Its general syntax is:
+
+\begin{lstlisting}[numbers=none]
+rng.normal(loc, scale, size)
+\end{lstlisting}
+
+The three arguments mean:
+
+\begin{itemize}
+    \item \texttt{loc=0}: Mean of the distribution is zero.
+    \item \texttt{scale=noise\_std}: Standard deviation
+    of the distribution.
+    \item \texttt{size=steps}: Number of random numbers
+    to generate.
+\end{itemize}
+
+Mathematically, each noise sample follows
+
+\[
+    \boxed{
+        \delta\nu_i \sim \mathcal{N}(0,\sigma^2)
+    }
+\]
+
+This means:
+
+\begin{itemize}
+    \item Positive values represent positive frequency
+    fluctuations.
+    \item Negative values represent negative frequency
+    fluctuations.
+    \item Zero is the average frequency fluctuation.
+\end{itemize}
+
+\subsubsection{Numerical Example}
+
+Suppose,
+
+\[
+    \begin{aligned}
+        \text{steps} &= 5,\\
+        dt &= 0.01,\\
+        h_0 &= 0.02.
+    \end{aligned}
+\]
+
+Then,
+
+\begin{align*}
+    \sigma
+    &= \sqrt{\frac{h_0}{2dt}}\\[5pt]
+    &= \sqrt{\frac{0.02}{2(0.01)}}\\[5pt]
+    &= 1.
+\end{align*}
+
+Therefore, the function generates five independent
+random numbers with mean zero and standard deviation one.
+
+An illustrative output could be:
+
+\begin{lstlisting}[numbers=none]
+white_noise = [0.45, -0.82, 1.12, -0.31, 0.67]
+\end{lstlisting}
+
+These values are random, so the actual output will
+be different.
+
+\section{White frequency noise}
+White noise has a flat frequency-noise power spectral density:
+\[
+S_{\delta\nu}(f)=h_0.
+\]
+
+\begin{enumerate}
+\item White noise produces gate errors across a broad frequency range.
+\item  Its contribution to gate error increases with noise strength \(h_0\).
+\item  For a fixed Rabi frequency, longer gate operations generally accumulate more error.
+\end{enumerate}
+
+\section{Servo-bump frequency noise}
+\begin{enumerate}
+    \item Servo-bump noise can produce much larger errors when its peak frequency approaches the Rabi frequency.
+    \item The strongest effect occurs because the noise interacts resonantly with the driven qubit dynamics.
+    \item When the servo-bump frequency is far from the Rabi frequency, its contribution to gate error can be significantly suppressed.
+\end{enumerate}
+\end{document}
